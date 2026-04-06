@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>รูปแบบข้อความคำสั่งซื้อ</title>
+  <link href="https://fonts.googleapis.com/css2?family=LINE+Seed+Sans+TH:wght@400;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --sidebar-bg: #1e2a3a;
+      --sidebar-hover: #2a3a4e;
+      --sidebar-active: #3a4f6a;
+      --sidebar-text: #8899aa;
+      --sidebar-text-active: #ffffff;
+      --sidebar-width: 220px;
+      --bg-page: #f0f2f5;
+      --bg-white: #ffffff;
+      --text-primary: #1a1a2e;
+      --text-secondary: #6b7280;
+      --text-tertiary: #9ca3af;
+      --border-color: #e5e7eb;
+      --border-focus: #3b82f6;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --btn-primary-bg: #3b82f6;
+      --btn-primary-hover: #2563eb;
+      --status-draft-bg: #f3f4f6;
+      --status-draft-text: #6b7280;
+      --status-draft-border: #d1d5db;
+      --status-pending-bg: #fffbeb;
+      --status-pending-text: #b45309;
+      --status-pending-border: #fcd34d;
+      --status-approved-bg: #ecfdf5;
+      --status-approved-text: #047857;
+      --status-approved-border: #6ee7b7;
+      --status-rejected-bg: #fef2f2;
+      --status-rejected-text: #b91c1c;
+      --status-rejected-border: #fca5a5;
+      --font-family: 'LINE Seed Sans TH', -apple-system, BlinkMacSystemFont, sans-serif;
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { overflow-x: hidden; }
+
+    body {
+      font-family: var(--font-family);
+      background: var(--bg-page);
+      display: flex;
+      min-height: 100vh;
+      color: var(--text-primary);
+      overflow-x: hidden;
+    }
+
+    /* ==================== SIDEBAR ==================== */
+    .sidebar {
+      width: var(--sidebar-width);
+      background: var(--sidebar-bg);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      overflow-y: auto;
+      z-index: 100;
+    }
+    .sidebar-logo {
+      padding: 20px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .sidebar-logo .logo-icon {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-size: 16px;
+    }
+    .sidebar-logo .logo-text { font-size: 16px; font-weight: 700; color: white; }
+    .sidebar-nav { flex: 1; padding: 8px 0; }
+    .nav-section { padding: 0 8px; }
+    .nav-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 16px; color: var(--sidebar-text);
+      text-decoration: none; font-size: 14px;
+      border-radius: var(--radius-sm); margin: 1px 0;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .nav-item:hover { background: var(--sidebar-hover); color: var(--sidebar-text-active); }
+    .nav-item.active { background: var(--sidebar-active); color: var(--sidebar-text-active); }
+    .nav-item i { width: 20px; text-align: center; font-size: 14px; }
+    .nav-divider { height: 1px; background: rgba(255,255,255,0.06); margin: 8px 16px; }
+    .nav-group-label {
+      padding: 12px 24px 6px; font-size: 11px;
+      color: rgba(255,255,255,0.3); text-transform: uppercase;
+      letter-spacing: 1px; font-weight: 700;
+    }
+    .sidebar::-webkit-scrollbar { width: 4px; }
+    .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 4px; }
+
+    /* ==================== MAIN CONTENT ==================== */
+    .main-content { flex: 1; margin-left: var(--sidebar-width); min-width: 0; overflow-x: hidden; }
+    .top-bar {
+      background: var(--bg-white);
+      border-bottom: 1px solid var(--border-color);
+      padding: 16px 32px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .page-title { font-size: 18px; font-weight: 700; color: var(--text-primary); }
+    .meta-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 12px; background: #eff6ff;
+      border: 1px solid #bfdbfe; border-radius: 20px;
+      font-size: 12px; font-weight: 700; color: #2563eb;
+    }
+    .content-area { padding: 24px 32px; }
+    .content-card {
+      background: var(--bg-white);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-color);
+      padding: 24px;
+      overflow: hidden;
+    }
+
+    /* ==================== SOURCE TABS ==================== */
+    .template-source-tabs {
+      display: flex; background: #f3f4f6;
+      border-radius: var(--radius-md); padding: 4px;
+      margin-bottom: 24px; gap: 4px;
+    }
+    .source-tab {
+      flex: 1; padding: 10px 16px;
+      font-family: var(--font-family); font-size: 14px; font-weight: 700;
+      color: var(--text-secondary); background: transparent;
+      border: none; border-radius: var(--radius-sm);
+      cursor: pointer; transition: all 0.2s ease;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .source-tab:hover:not(.active) { color: var(--text-primary); }
+    .source-tab.active {
+      background: var(--bg-white); color: var(--text-primary);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .source-tab i { font-size: 14px; }
+    .source-tab .tab-count {
+      background: #e5e7eb; color: var(--text-secondary);
+      font-size: 11px; padding: 1px 7px; border-radius: 10px; font-weight: 700;
+    }
+    .source-tab.active .tab-count { background: #dbeafe; color: #2563eb; }
+
+    /* ==================== SHARED PANEL ==================== */
+    .shared-templates-panel { display: block; min-width: 0; }
+    .shared-templates-panel.hidden { display: none; }
+    .shared-templates-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 16px; gap: 12px; flex-wrap: wrap;
+    }
+    .shared-templates-header .header-text { font-size: 14px; color: var(--text-secondary); }
+    .shared-search {
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 14px; background: #f9fafb;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md); width: 260px; max-width: 100%; flex-shrink: 1;
+    }
+    .shared-search i { color: var(--text-tertiary); font-size: 14px; }
+    .shared-search input {
+      border: none; outline: none; background: transparent;
+      font-family: var(--font-family); font-size: 13px;
+      color: var(--text-primary); width: 100%;
+    }
+    .shared-search input::placeholder { color: var(--text-tertiary); }
+
+    /* ==================== RECENTLY USED ==================== */
+    .recently-used-section { margin-bottom: 20px; }
+    .recently-used-header {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 13px; font-weight: 700;
+      color: var(--text-secondary); margin-bottom: 10px;
+    }
+    .recently-used-header i { color: #f59e0b; }
+    .recently-used-row {
+      display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px;
+    }
+    .recently-used-row::-webkit-scrollbar { height: 3px; }
+    .recently-used-row::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 3px; }
+    .recent-card {
+      flex: 0 0 220px;
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 10px 14px; cursor: pointer;
+      transition: all 0.15s ease; background: var(--bg-white);
+    }
+    .recent-card:hover { border-color: #93c5fd; background: #fafbff; }
+    .recent-card-name {
+      font-size: 13px; font-weight: 700; color: var(--text-primary);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      margin-bottom: 4px;
+    }
+    .recent-card-preview {
+      font-size: 12px; color: var(--text-tertiary);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .recent-card-badges {
+      display: flex; align-items: center; gap: 6px; margin-top: 6px;
+    }
+
+    /* ==================== CATEGORY FILTERS ==================== */
+    .category-filter-bar {
+      display: flex; align-items: center; gap: 6px;
+      margin-bottom: 16px; overflow-x: auto; padding-bottom: 2px;
+      min-width: 0; max-width: 100%;
+    }
+    .category-filter-bar::-webkit-scrollbar { height: 3px; }
+    .category-filter-bar::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 3px; }
+    .cat-chip {
+      padding: 5px 14px; font-family: var(--font-family);
+      font-size: 13px; font-weight: 700; border-radius: 20px;
+      border: 1px solid var(--border-color); background: var(--bg-white);
+      color: var(--text-secondary); cursor: pointer;
+      transition: all 0.15s ease; display: inline-flex;
+      align-items: center; gap: 5px; white-space: nowrap; flex-shrink: 0;
+    }
+    .cat-chip:hover { border-color: #93c5fd; color: var(--text-primary); }
+    .cat-chip.active { background: var(--btn-primary-bg); color: white; border-color: var(--btn-primary-bg); }
+    .cat-chip .cat-count {
+      font-size: 11px; padding: 0 5px; border-radius: 8px;
+      background: rgba(0,0,0,0.08);
+    }
+    .cat-chip.active .cat-count { background: rgba(255,255,255,0.25); }
+
+    /* ==================== TEMPLATE GRID ==================== */
+    .template-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px; margin-bottom: 24px;
+    }
+    .template-card {
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-md); padding: 16px;
+      cursor: pointer; transition: all 0.15s ease; position: relative;
+      min-width: 0; overflow: hidden;
+    }
+    .template-card:hover { border-color: #93c5fd; background: #fafbff; }
+    .template-card.selected { border-color: var(--btn-primary-bg); background: #eff6ff; }
+    .template-card.selected::after {
+      content: '\f058'; font-family: 'Font Awesome 6 Free'; font-weight: 900;
+      position: absolute; top: 12px; right: 12px;
+      color: var(--btn-primary-bg); font-size: 18px;
+    }
+    .template-card-header {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .template-card-name { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+    .template-category {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 4px;
+      font-size: 11px; font-weight: 700; white-space: nowrap;
+    }
+    .template-category.order { background: #dbeafe; color: #1d4ed8; }
+    .template-category.shipping { background: #d1fae5; color: #065f46; }
+    .template-category.payment { background: #fef3c7; color: #92400e; }
+    .template-category.general { background: #f3e8ff; color: #6b21a8; }
+    .template-category.custom { background: #fce7f3; color: #9d174d; }
+    .template-card-preview {
+      font-size: 13px; color: var(--text-secondary); line-height: 1.6;
+      display: -webkit-box; -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical; overflow: hidden; margin-top: 6px;
+    }
+    .template-card-meta {
+      display: flex; align-items: center; gap: 12px;
+      margin-top: 10px; font-size: 12px; color: var(--text-tertiary);
+    }
+    .template-card-meta span { display: flex; align-items: center; gap: 4px; }
+
+    /* Favorite star */
+    .fav-btn {
+      position: absolute; top: 10px; right: 10px;
+      width: 28px; height: 28px; border-radius: 50%;
+      border: none; background: transparent; color: #d1d5db;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      font-size: 14px; transition: all 0.15s ease; z-index: 2;
+    }
+    .fav-btn:hover { color: #f59e0b; background: #fffbeb; }
+    .fav-btn.active { color: #f59e0b; }
+    .template-card.selected .fav-btn { right: 36px; }
+
+    /* Load more */
+    .load-more-container { text-align: center; margin-bottom: 24px; }
+    .load-more-btn {
+      padding: 10px 28px; font-family: var(--font-family);
+      font-size: 14px; font-weight: 700; color: var(--text-secondary);
+      background: var(--bg-white); border: 1px solid var(--border-color);
+      border-radius: var(--radius-md); cursor: pointer;
+      transition: all 0.15s ease; display: inline-flex; align-items: center; gap: 8px;
+    }
+    .load-more-btn:hover { border-color: #93c5fd; color: var(--text-primary); background: #fafbff; }
+    .load-more-btn .load-count { font-size: 12px; color: var(--text-tertiary); }
+
+    /* Source badge */
+    .template-source-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 4px;
+      font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px;
+    }
+    .template-source-badge.system { background: #eff6ff; color: #3b82f6; }
+    .template-source-badge.user { background: #fdf4ff; color: #a855f7; }
+
+    /* Selected detail */
+    .selected-template-detail {
+      display: none; background: #f8fafc;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md); padding: 20px; margin-bottom: 24px;
+    }
+    .selected-template-detail.active { display: block; }
+    .detail-header {
+      display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;
+    }
+    .detail-header-left { display: flex; align-items: center; gap: 10px; }
+    .detail-header-left .template-name { font-size: 15px; font-weight: 700; }
+    .detail-preview-box {
+      background: var(--bg-white); border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm); padding: 14px 16px;
+      font-size: 14px; color: var(--text-primary);
+      line-height: 1.7; white-space: pre-wrap; margin-bottom: 16px;
+    }
+    .variable-mapping { margin-bottom: 0; }
+    .variable-mapping-title {
+      font-size: 13px; font-weight: 700; color: var(--text-secondary);
+      margin-bottom: 10px; display: flex; align-items: center; gap: 6px;
+    }
+    .mapping-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .mapping-item {
+      display: flex; align-items: center; gap: 8px; font-size: 13px;
+      padding: 6px 10px; background: var(--bg-white);
+      border: 1px solid var(--border-color); border-radius: var(--radius-sm);
+    }
+    .mapping-item .var-name {
+      font-weight: 700; color: var(--btn-primary-bg);
+      font-size: 12px; font-family: monospace;
+    }
+    .mapping-item .arrow { color: var(--text-tertiary); font-size: 11px; }
+    .mapping-item .field-name { color: var(--text-secondary); }
+
+    /* ==================== CUSTOM PANEL ==================== */
+    .custom-template-panel { display: none; }
+    .custom-template-panel.active { display: block; }
+    .custom-list-view { display: block; }
+    .custom-list-view.hidden { display: none; }
+    .custom-editor-view { display: none; }
+    .custom-editor-view.active { display: block; }
+
+    /* Status filter chips */
+    .status-filter-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 16px; gap: 12px; flex-wrap: wrap;
+    }
+    .status-filters { display: flex; gap: 6px; flex-wrap: wrap; min-width: 0; }
+    .status-chip {
+      padding: 5px 14px; font-family: var(--font-family);
+      font-size: 13px; font-weight: 700; border-radius: 20px;
+      border: 1px solid var(--border-color); background: var(--bg-white);
+      color: var(--text-secondary); cursor: pointer;
+      transition: all 0.15s ease; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .status-chip:hover { border-color: #93c5fd; color: var(--text-primary); }
+    .status-chip.active { background: var(--btn-primary-bg); color: white; border-color: var(--btn-primary-bg); }
+    .status-chip .chip-count {
+      font-size: 11px; padding: 0 5px; border-radius: 8px; background: rgba(0,0,0,0.08);
+    }
+    .status-chip.active .chip-count { background: rgba(255,255,255,0.25); }
+
+    /* Create new card */
+    .template-card.create-new {
+      border: 2px dashed #93c5fd; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 8px;
+      min-height: 140px; background: #f8faff; color: var(--btn-primary-bg);
+      transition: all 0.2s ease;
+    }
+    .template-card.create-new:hover { border-color: var(--btn-primary-bg); background: #eff6ff; }
+    .template-card.create-new .create-icon {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: #dbeafe; display: flex; align-items: center; justify-content: center;
+      font-size: 18px; color: var(--btn-primary-bg);
+    }
+    .template-card.create-new .create-label { font-size: 14px; font-weight: 700; }
+    .template-card.create-new .create-hint { font-size: 12px; color: var(--text-tertiary); }
+
+    /* Custom template cards */
+    .custom-template-card {
+      border: 2px solid var(--border-color); border-radius: var(--radius-md);
+      padding: 16px; cursor: pointer; transition: all 0.15s ease; position: relative;
+      min-width: 0; overflow: hidden;
+    }
+    .custom-template-card:hover { border-color: #93c5fd; background: #fafbff; }
+    .custom-card-top {
+      display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 6px;
+    }
+    .custom-card-name { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+    .status-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 2px 10px; border-radius: 20px;
+      font-size: 11px; font-weight: 700; white-space: nowrap;
+    }
+    .status-badge.draft { background: var(--status-draft-bg); color: var(--status-draft-text); border: 1px solid var(--status-draft-border); }
+    .status-badge.pending { background: var(--status-pending-bg); color: var(--status-pending-text); border: 1px solid var(--status-pending-border); }
+    .status-badge.approved { background: var(--status-approved-bg); color: var(--status-approved-text); border: 1px solid var(--status-approved-border); }
+    .status-badge.rejected { background: var(--status-rejected-bg); color: var(--status-rejected-text); border: 1px solid var(--status-rejected-border); }
+    .status-badge i { font-size: 10px; }
+    .custom-card-preview {
+      font-size: 13px; color: var(--text-secondary); line-height: 1.6;
+      display: -webkit-box; -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 10px;
+    }
+    .custom-card-footer { display: flex; align-items: center; justify-content: space-between; }
+    .custom-card-meta {
+      display: flex; align-items: center; gap: 12px;
+      font-size: 12px; color: var(--text-tertiary);
+    }
+    .custom-card-meta span { display: flex; align-items: center; gap: 4px; }
+    .custom-card-actions { display: flex; gap: 4px; opacity: 0; transition: opacity 0.15s ease; }
+    .custom-template-card:hover .custom-card-actions { opacity: 1; }
+    .card-action-btn {
+      width: 28px; height: 28px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color); background: var(--bg-white);
+      color: var(--text-secondary); cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; transition: all 0.15s ease;
+    }
+    .card-action-btn:hover { background: #f3f4f6; color: var(--text-primary); }
+    .card-action-btn.delete:hover { background: #fef2f2; color: #b91c1c; border-color: #fca5a5; }
+    .card-rejection {
+      margin-top: 8px; padding: 6px 10px; background: #fef2f2;
+      border-radius: var(--radius-sm); font-size: 12px;
+      color: var(--status-rejected-text); display: flex; align-items: flex-start; gap: 6px;
+    }
+    .card-rejection i { margin-top: 2px; flex-shrink: 0; }
+
+    /* Editor */
+    .editor-back {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-family: var(--font-family); font-size: 14px; font-weight: 700;
+      color: var(--text-secondary); background: none; border: none;
+      cursor: pointer; padding: 0; margin-bottom: 16px; transition: color 0.15s ease;
+    }
+    .editor-back:hover { color: var(--text-primary); }
+    .template-name-input {
+      width: 100%; padding: 10px 14px;
+      font-family: var(--font-family); font-size: 15px; font-weight: 700;
+      color: var(--text-primary); background: var(--bg-white);
+      border: 1px solid var(--border-color); border-radius: var(--radius-md);
+      outline: none; margin-bottom: 16px; transition: border-color 0.2s;
+    }
+    .template-name-input:focus { border-color: var(--border-focus); box-shadow: 0 0 0 3px rgba(59,130,246,0.1); }
+    .template-name-input::placeholder { color: var(--text-tertiary); font-weight: 400; }
+
+    /* Approval banner */
+    .approval-banner {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 16px; border-radius: var(--radius-md);
+      margin-bottom: 20px; font-size: 14px;
+    }
+    .approval-banner .banner-icon {
+      width: 32px; height: 32px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; flex-shrink: 0;
+    }
+    .approval-banner .banner-content { flex: 1; }
+    .approval-banner .banner-title { font-weight: 700; margin-bottom: 2px; }
+    .approval-banner .banner-desc { font-size: 13px; opacity: 0.85; }
+    .approval-banner .banner-action {
+      padding: 6px 14px; font-family: var(--font-family);
+      font-size: 13px; font-weight: 700; border-radius: var(--radius-sm);
+      cursor: pointer; border: none; transition: all 0.15s ease;
+    }
+    .approval-banner.draft { background: var(--status-draft-bg); border: 1px solid var(--status-draft-border); color: var(--status-draft-text); }
+    .approval-banner.draft .banner-icon { background: #e5e7eb; color: #6b7280; }
+    .approval-banner.pending { background: var(--status-pending-bg); border: 1px solid var(--status-pending-border); color: var(--status-pending-text); }
+    .approval-banner.pending .banner-icon { background: #fde68a; color: #92400e; }
+    .approval-banner.approved { background: var(--status-approved-bg); border: 1px solid var(--status-approved-border); color: var(--status-approved-text); }
+    .approval-banner.approved .banner-icon { background: #a7f3d0; color: #047857; }
+    .approval-banner.rejected { background: var(--status-rejected-bg); border: 1px solid var(--status-rejected-border); color: var(--status-rejected-text); }
+    .approval-banner.rejected .banner-icon { background: #fecaca; color: #b91c1c; }
+    .approval-banner .banner-action.edit-btn {
+      background: var(--bg-white); color: var(--text-primary); border: 1px solid var(--border-color);
+    }
+    .approval-banner .banner-action.edit-btn:hover { background: #f9fafb; }
+    .rejection-reason {
+      margin-top: 8px; padding: 8px 12px;
+      background: rgba(255,255,255,0.6); border-radius: var(--radius-sm);
+      font-size: 13px; color: var(--status-rejected-text);
+    }
+    .rejection-reason strong { font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    /* ==================== SHARED FORM ==================== */
+    .payment-tabs { margin-bottom: 24px; }
+    .payment-tabs-label { font-size: 14px; font-weight: 700; color: var(--text-primary); margin-bottom: 10px; }
+    .payment-tabs-row {
+      display: flex; border: 1px solid var(--border-color);
+      border-radius: var(--radius-md); overflow: hidden;
+    }
+    .payment-tab {
+      flex: 1; padding: 10px 16px; font-family: var(--font-family);
+      font-size: 14px; font-weight: 700; text-align: center;
+      border: none; cursor: pointer; transition: all 0.15s ease;
+      background: var(--bg-white); color: var(--text-secondary);
+    }
+    .payment-tab.active { background: var(--accent); color: white; }
+    .payment-tab:not(.active):hover { background: #f9fafb; }
+    .payment-tab + .payment-tab { border-left: 1px solid var(--border-color); }
+    .variable-section { margin-bottom: 20px; }
+    .variable-label { font-size: 14px; font-weight: 700; color: var(--text-primary); margin-bottom: 10px; }
+    .variable-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .var-tag {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 5px 12px; background: #f3f4f6;
+      border: 1px solid var(--border-color); border-radius: 20px;
+      font-size: 13px; color: var(--text-secondary);
+      cursor: pointer; transition: all 0.15s ease; font-family: var(--font-family);
+    }
+    .var-tag:hover { background: #e5e7eb; color: var(--text-primary); }
+    .var-tag:disabled { opacity: 0.5; cursor: not-allowed; }
+    .var-tag .tag-icon { font-size: 10px; color: var(--text-tertiary); }
+    .message-section { margin-bottom: 24px; }
+    .message-label { font-size: 14px; font-weight: 700; color: var(--text-primary); margin-bottom: 8px; }
+    .message-label .required { color: #ef4444; }
+    .message-textarea {
+      width: 100%; min-height: 200px; padding: 14px 16px;
+      font-family: var(--font-family); font-size: 14px;
+      color: var(--text-primary); background: var(--bg-white);
+      border: 1px solid var(--border-color); border-radius: var(--radius-md);
+      outline: none; resize: vertical; line-height: 1.7; transition: border-color 0.2s;
+    }
+    .message-textarea:focus { border-color: var(--border-focus); box-shadow: 0 0 0 3px rgba(59,130,246,0.1); }
+    .message-textarea::placeholder { color: var(--text-tertiary); }
+    .message-textarea:read-only { background: #f9fafb; color: var(--text-secondary); cursor: default; }
+    .message-textarea:read-only:focus { border-color: var(--border-color); box-shadow: none; }
+    .auto-send-section { margin-bottom: 20px; padding-top: 20px; border-top: 1px solid var(--border-color); }
+    .toggle-row { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .toggle-switch { position: relative; width: 44px; height: 24px; flex-shrink: 0; }
+    .toggle-switch input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider {
+      position: absolute; cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: #d1d5db; border-radius: 24px; transition: 0.2s;
+    }
+    .toggle-slider::before {
+      content: ''; position: absolute; height: 18px; width: 18px;
+      left: 3px; bottom: 3px; background: white; border-radius: 50%; transition: 0.2s;
+    }
+    .toggle-switch input:checked + .toggle-slider { background: var(--accent); }
+    .toggle-switch input:checked + .toggle-slider::before { transform: translateX(20px); }
+    .toggle-label { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+    .toggle-label .info-icon { font-size: 12px; color: var(--text-tertiary); margin-left: 4px; cursor: help; }
+    .radio-group { display: flex; flex-direction: column; gap: 10px; padding-left: 56px; }
+    .radio-option { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    .radio-option input[type="radio"] { width: 18px; height: 18px; accent-color: var(--text-primary); cursor: pointer; }
+    .radio-option label { font-size: 14px; color: var(--text-primary); cursor: pointer; }
+    .form-footer {
+      display: flex; justify-content: flex-end; gap: 10px;
+      padding-top: 24px; border-top: 1px solid var(--border-color); margin-top: 8px;
+    }
+    .btn {
+      padding: 9px 20px; font-family: var(--font-family);
+      font-size: 14px; font-weight: 700; border-radius: var(--radius-md);
+      cursor: pointer; transition: all 0.15s ease;
+      display: inline-flex; align-items: center; gap: 6px;
+      border: 1px solid var(--border-color);
+    }
+    .btn-outline { background: var(--bg-white); color: var(--text-secondary); }
+    .btn-outline:hover { background: #f9fafb; color: var(--text-primary); }
+    .btn-primary { background: var(--btn-primary-bg); color: white; border-color: var(--btn-primary-bg); }
+    .btn-primary:hover { background: var(--btn-primary-hover); border-color: var(--btn-primary-hover); }
+    .btn-submit { background: #f59e0b; color: white; border-color: #f59e0b; }
+    .btn-submit:hover { background: #d97706; border-color: #d97706; }
+    .btn-cancel { background: transparent; color: var(--text-secondary); border: none; }
+    .btn-cancel:hover { color: var(--text-primary); }
+    .btn-danger { background: #fef2f2; color: #b91c1c; border-color: #fca5a5; }
+    .btn-danger:hover { background: #fee2e2; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .empty-state { text-align: center; padding: 40px 20px; color: var(--text-tertiary); }
+    .empty-state i { font-size: 32px; margin-bottom: 12px; display: block; }
+    .empty-state .empty-title { font-size: 14px; font-weight: 700; color: var(--text-secondary); margin-bottom: 4px; }
+    .empty-state .empty-desc { font-size: 13px; }
+
+    /* ==================== DEMO ==================== */
+    .demo-control {
+      position: fixed; bottom: 24px; right: 24px;
+      background: rgba(30,42,58,0.95); backdrop-filter: blur(12px);
+      border-radius: var(--radius-lg); padding: 16px;
+      z-index: 200; min-width: 220px; box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    }
+    .demo-control-title {
+      font-size: 12px; color: rgba(255,255,255,0.5);
+      text-transform: uppercase; letter-spacing: 1px;
+      font-weight: 700; margin-bottom: 10px;
+    }
+    .demo-control-group { display: flex; flex-direction: column; gap: 4px; }
+    .demo-btn {
+      padding: 6px 12px; font-family: var(--font-family);
+      font-size: 12px; font-weight: 700;
+      color: rgba(255,255,255,0.7); background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.1); border-radius: var(--radius-sm);
+      cursor: pointer; transition: all 0.15s ease; text-align: left;
+    }
+    .demo-btn:hover { background: rgba(255,255,255,0.15); color: white; }
+    .demo-btn.active { background: var(--btn-primary-bg); color: white; border-color: var(--btn-primary-bg); }
+    .confirm-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.4);
+      display: flex; align-items: center; justify-content: center; z-index: 300;
+    }
+    .confirm-overlay.hidden { display: none; }
+    .confirm-dialog {
+      background: var(--bg-white); border-radius: var(--radius-lg);
+      padding: 24px; max-width: 420px; width: 90%;
+      box-shadow: 0 16px 48px rgba(0,0,0,0.2);
+    }
+    .confirm-dialog h3 { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+    .confirm-dialog p { font-size: 14px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 20px; }
+    .confirm-dialog .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon"><i class="fa-solid fa-store"></i></div>
+      <span class="logo-text">ShopAdmin</span>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <a class="nav-item" href="#"><i class="fa-solid fa-house"></i><span>หน้าหลัก</span></a>
+        <a class="nav-item" href="#"><i class="fa-solid fa-chart-pie"></i><span>แดชบอร์ด</span></a>
+        <a class="nav-item" href="#"><i class="fa-solid fa-gear"></i><span>ตั้งค่าร้าน</span></a>
+        <a class="nav-item" href="#"><i class="fa-solid fa-list-check"></i><span>รวมสรุป</span></a>
+        <a class="nav-item" href="#"><i class="fa-solid fa-credit-card"></i><span>การชำระเงิน</span></a>
+        <a class="nav-item" href="#"><i class="fa-solid fa-truck"></i><span>การขนส่ง</span></a>
+        <div class="nav-divider"></div>
+        <a class="nav-item" href="#"><i class="fa-solid fa-users"></i><span>ลูกค้า</span></a>
+        <a class="nav-item active" href="#"><i class="fa-solid fa-comment-dots"></i><span>ข้อความลูกค้า</span></a>
+        <a class="nav-item" href="#"><i class="fa-solid fa-robot"></i><span>ระบบอัตโนมัติ</span></a>
+        <a class="nav-item" href="#"><i class="fa-solid fa-ticket"></i><span>รหัสส่วนลด</span></a>
+        <div class="nav-divider"></div>
+        <div class="nav-group-label">สินค้า</div>
+        <a class="nav-item" href="#"><i class="fa-solid fa-box"></i><span>สินค้า</span></a>
+        <a class="nav-item" href="#"><i class="fa-solid fa-boxes-stacked"></i><span>สินค้าหลัก</span></a>
+        <a class="nav-item" href="#"><i class="fa-solid fa-layer-group"></i><span>กลุ่มสินค้า</span></a>
+        <a class="nav-item" href="#"><i class="fa-solid fa-tags"></i><span>การ์ด</span></a>
+        <div class="nav-divider"></div>
+        <a class="nav-item" href="#"><i class="fa-solid fa-bullhorn"></i><span>โปรโมชั่น</span></a>
+        <a class="nav-item" href="#"><i class="fa-solid fa-eye"></i><span>ดูร้าน</span></a>
+        <a class="nav-item" href="#"><i class="fa-solid fa-link"></i><span>การเชื่อมต่อ</span><i class="fa-solid fa-triangle-exclamation" style="color:#f59e0b;margin-left:auto;font-size:12px;"></i></a>
+        <a class="nav-item" href="#"><i class="fa-solid fa-chart-bar"></i><span>รายงาน</span></a>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    <div class="top-bar">
+      <h1 class="page-title">รูปแบบข้อความคำสั่งซื้อ</h1>
+      <span class="meta-badge"><i class="fa-brands fa-meta"></i> Meta Approved Templates</span>
+    </div>
+
+    <div class="content-area">
+      <div class="content-card">
+
+        <!-- Source Tabs -->
+        <div class="template-source-tabs">
+          <button class="source-tab active" onclick="switchSourceTab('shared')">
+            <i class="fa-solid fa-layer-group"></i> เทมเพลตสำเร็จรูป
+            <span class="tab-count" id="sharedTabCount">6</span>
+          </button>
+          <button class="source-tab" onclick="switchSourceTab('custom')">
+            <i class="fa-solid fa-pen-to-square"></i> เทมเพลตกำหนดเอง
+            <span class="tab-count" id="customTabCount">3</span>
+          </button>
+        </div>
+
+        <!-- ===== SHARED TEMPLATES PANEL ===== -->
+        <div class="shared-templates-panel" id="sharedPanel">
+          <div class="shared-templates-header">
+            <span class="header-text">เลือกเทมเพลตที่พร้อมใช้งานได้ทันที</span>
+            <div class="shared-search">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="sharedSearchInput" placeholder="ค้นหาเทมเพลต..." oninput="renderSharedPanel()">
+            </div>
+          </div>
+
+          <!-- Recently Used -->
+          <div class="recently-used-section" id="recentlyUsedSection" style="display:none;">
+            <div class="recently-used-header"><i class="fa-solid fa-clock-rotate-left"></i> ใช้ล่าสุด</div>
+            <div class="recently-used-row" id="recentlyUsedRow"></div>
+          </div>
+
+          <!-- Category Filters -->
+          <div class="category-filter-bar" id="categoryFilterBar"></div>
+
+          <!-- Template Grid (dynamic) -->
+          <div class="template-grid" id="templateGrid"></div>
+
+          <!-- Load More -->
+          <div class="load-more-container" id="loadMoreContainer" style="display:none;">
+            <button class="load-more-btn" onclick="loadMoreTemplates()">
+              <i class="fa-solid fa-chevron-down"></i> แสดงเพิ่มเติม
+              <span class="load-count" id="loadMoreCount"></span>
+            </button>
+          </div>
+
+          <!-- Empty state -->
+          <div class="empty-state" id="sharedEmptyState" style="display:none;">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <div class="empty-title">ไม่พบเทมเพลต</div>
+            <div class="empty-desc">ลองค้นหาด้วยคำอื่น หรือ <a href="#" onclick="clearSharedFilters(); return false;" style="color:var(--btn-primary-bg);">ล้างตัวกรอง</a></div>
+          </div>
+
+          <!-- Selected Detail -->
+          <div class="selected-template-detail" id="selectedDetail">
+            <div class="detail-header">
+              <div class="detail-header-left">
+                <span class="template-name" id="detailName"></span>
+                <span class="template-category" id="detailCategory"></span>
+              </div>
+              <button class="btn btn-outline" onclick="deselectTemplate()" style="padding:6px 12px; font-size:13px;">
+                <i class="fa-solid fa-xmark"></i> ยกเลิกการเลือก
+              </button>
+            </div>
+            <div class="detail-preview-box" id="detailPreview"></div>
+            <div class="variable-mapping">
+              <div class="variable-mapping-title"><i class="fa-solid fa-arrows-left-right"></i> การจับคู่ตัวแปรอัตโนมัติ</div>
+              <div class="mapping-grid" id="detailMapping"></div>
+            </div>
+          </div>
+
+          <!-- Payment + Auto send -->
+          <div class="payment-tabs">
+            <div class="payment-tabs-label">ประเภทการชำระเงิน</div>
+            <div class="payment-tabs-row">
+              <button class="payment-tab active" onclick="switchPaymentTab(this)">โอนเงิน (Non-COD)</button>
+              <button class="payment-tab" onclick="switchPaymentTab(this)">บริการเก็บเงินปลายทาง (COD)</button>
+            </div>
+          </div>
+          <div class="auto-send-section">
+            <div class="toggle-row">
+              <label class="toggle-switch"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+              <span class="toggle-label">ส่งข้อความคำสั่งซื้ออัตโนมัติ <i class="fa-solid fa-circle-info info-icon" title="ระบบจะส่งข้อความอัตโนมัติตามเงื่อนไขที่เลือก"></i></span>
+            </div>
+            <div class="radio-group">
+              <div class="radio-option"><input type="radio" name="sharedAutoSend" id="sharedTriggerCreate" value="create" checked><label for="sharedTriggerCreate">เมื่อมีการสร้างคำสั่งซื้อ</label></div>
+              <div class="radio-option"><input type="radio" name="sharedAutoSend" id="sharedTriggerConfirm" value="confirm"><label for="sharedTriggerConfirm">เมื่อยืนยันคำสั่งซื้อ</label></div>
+            </div>
+          </div>
+          <div class="form-footer">
+            <button class="btn btn-primary" onclick="saveSharedTemplate()" id="saveSharedBtn" disabled><i class="fa-solid fa-floppy-disk"></i> บันทึก</button>
+            <button class="btn btn-cancel">ยกเลิก</button>
+          </div>
+        </div>
+
+        <!-- ===== CUSTOM TEMPLATES PANEL ===== -->
+        <div class="custom-template-panel" id="customPanel">
+          <!-- LIST VIEW -->
+          <div class="custom-list-view" id="customListView">
+            <div class="status-filter-bar">
+              <div class="status-filters">
+                <button class="status-chip active" onclick="filterCustomByStatus('all', this)">ทั้งหมด <span class="chip-count" id="countAll">3</span></button>
+                <button class="status-chip" onclick="filterCustomByStatus('draft', this)"><i class="fa-solid fa-file-pen" style="font-size:11px;"></i> แบบร่าง <span class="chip-count" id="countDraft">1</span></button>
+                <button class="status-chip" onclick="filterCustomByStatus('pending', this)"><i class="fa-solid fa-clock" style="font-size:11px;"></i> รออนุมัติ <span class="chip-count" id="countPending">1</span></button>
+                <button class="status-chip" onclick="filterCustomByStatus('approved', this)"><i class="fa-solid fa-circle-check" style="font-size:11px;"></i> อนุมัติแล้ว <span class="chip-count" id="countApproved">1</span></button>
+                <button class="status-chip" onclick="filterCustomByStatus('rejected', this)"><i class="fa-solid fa-circle-xmark" style="font-size:11px;"></i> ปฏิเสธ <span class="chip-count" id="countRejected">0</span></button>
+              </div>
+              <div class="shared-search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" placeholder="ค้นหาเทมเพลตกำหนดเอง..." oninput="filterCustomSearch(this.value)">
+              </div>
+            </div>
+            <div class="template-grid" id="customTemplateGrid"></div>
+            <div class="empty-state" id="customEmptyState" style="display:none;">
+              <i class="fa-solid fa-inbox"></i>
+              <div class="empty-title">ไม่พบเทมเพลต</div>
+              <div class="empty-desc">ยังไม่มีเทมเพลตกำหนดเองในสถานะนี้</div>
+            </div>
+          </div>
+
+          <!-- EDITOR VIEW -->
+          <div class="custom-editor-view" id="customEditorView">
+            <button class="editor-back" onclick="closeEditor()"><i class="fa-solid fa-arrow-left"></i> กลับไปรายการเทมเพลต</button>
+            <div class="approval-banner draft" id="approvalBanner">
+              <div class="banner-icon"><i class="fa-solid fa-file-pen"></i></div>
+              <div class="banner-content">
+                <div class="banner-title" id="bannerTitle">แบบร่าง</div>
+                <div class="banner-desc" id="bannerDesc">เทมเพลตยังไม่ได้ส่งขออนุมัติจาก Meta</div>
+                <div class="rejection-reason" id="rejectionReason" style="display:none;">
+                  <strong>เหตุผล:</strong> <span id="rejectionText"></span>
+                </div>
+              </div>
+              <button class="banner-action edit-btn" id="bannerEditBtn" style="display:none;" onclick="enableEditing()"><i class="fa-solid fa-pen"></i> แก้ไข</button>
+            </div>
+            <input type="text" class="template-name-input" id="templateNameInput" placeholder="ชื่อเทมเพลต เช่น แจ้งยืนยันคำสั่งซื้อพิเศษ">
+            <div class="payment-tabs">
+              <div class="payment-tabs-label">ประเภทการชำระเงิน</div>
+              <div class="payment-tabs-row">
+                <button class="payment-tab active" onclick="switchPaymentTab(this)">โอนเงิน (Non-COD)</button>
+                <button class="payment-tab" onclick="switchPaymentTab(this)">บริการเก็บเงินปลายทาง (COD)</button>
+              </div>
+            </div>
+            <div class="variable-section" id="variableSection">
+              <div class="variable-label">ระบุข้อมูล</div>
+              <div class="variable-tags" id="variableTags">
+                <button class="var-tag" onclick="insertVariable('{store_name}')"><span class="tag-icon"><i class="fa-solid fa-asterisk"></i></span> {store_name}</button>
+                <button class="var-tag" onclick="insertVariable('{customer_name}')"><span class="tag-icon"><i class="fa-solid fa-asterisk"></i></span> {customer_name}</button>
+                <button class="var-tag" onclick="insertVariable('{order_no}')"><span class="tag-icon"><i class="fa-solid fa-asterisk"></i></span> {order_no}</button>
+                <button class="var-tag" onclick="insertVariable('{order_date}')"><span class="tag-icon"><i class="fa-solid fa-asterisk"></i></span> {order_date}</button>
+                <button class="var-tag" onclick="insertVariable('{order_details}')"><span class="tag-icon"><i class="fa-solid fa-asterisk"></i></span> {order_details}</button>
+                <button class="var-tag" onclick="insertVariable('{order_link}')"><span class="tag-icon"><i class="fa-solid fa-asterisk"></i></span> {order_link}</button>
+                <button class="var-tag" onclick="insertVariable('{paid_amount}')"><span class="tag-icon"><i class="fa-solid fa-asterisk"></i></span> {paid_amount}</button>
+                <button class="var-tag" onclick="insertVariable('{paid_balance}')"><span class="tag-icon"><i class="fa-solid fa-asterisk"></i></span> {paid_balance}</button>
+              </div>
+            </div>
+            <div class="message-section">
+              <div class="message-label">ข้อความ <span class="required">*</span></div>
+              <textarea class="message-textarea" id="messageTemplate" placeholder="พิมพ์ข้อความเทมเพลตที่นี่..."></textarea>
+            </div>
+            <div class="auto-send-section">
+              <div class="toggle-row">
+                <label class="toggle-switch"><input type="checkbox" id="autoSendToggle" checked><span class="toggle-slider"></span></label>
+                <span class="toggle-label">ส่งข้อความคำสั่งซื้ออัตโนมัติ <i class="fa-solid fa-circle-info info-icon" title="ระบบจะส่งข้อความอัตโนมัติตามเงื่อนไขที่เลือก"></i></span>
+              </div>
+              <div class="radio-group">
+                <div class="radio-option"><input type="radio" name="autoSendTrigger" id="triggerCreate" value="create" checked><label for="triggerCreate">เมื่อมีการสร้างคำสั่งซื้อ</label></div>
+                <div class="radio-option"><input type="radio" name="autoSendTrigger" id="triggerConfirm" value="confirm"><label for="triggerConfirm">เมื่อยืนยันคำสั่งซื้อ</label></div>
+              </div>
+            </div>
+            <div class="form-footer" id="customFooter">
+              <button class="btn btn-outline" onclick="previewTemplate()" id="previewBtn"><i class="fa-solid fa-eye"></i> ดูตัวอย่าง</button>
+              <button class="btn btn-primary" onclick="saveDraft()" id="saveDraftBtn"><i class="fa-solid fa-floppy-disk"></i> บันทึกแบบร่าง</button>
+              <button class="btn btn-submit" onclick="submitForApproval()" id="submitBtn"><i class="fa-solid fa-paper-plane"></i> ส่งขออนุมัติ</button>
+              <button class="btn btn-cancel" onclick="closeEditor()">ยกเลิก</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- CONFIRM DIALOG -->
+  <div class="confirm-overlay hidden" id="confirmOverlay">
+    <div class="confirm-dialog">
+      <h3 id="confirmTitle">ยืนยันการดำเนินการ</h3>
+      <p id="confirmMessage">คุณแน่ใจหรือไม่?</p>
+      <div class="dialog-actions">
+        <button class="btn btn-cancel" onclick="closeConfirm()">ยกเลิก</button>
+        <button class="btn" id="confirmAction">ยืนยัน</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEMO CONTROL -->
+  <div class="demo-control" style="display:none;">
+    <div class="demo-control-title">Demo: จัดการสถานะ</div>
+    <div class="demo-control-group">
+      <button class="demo-btn" onclick="demoAddTemplate('draft')">+ เพิ่ม Draft</button>
+      <button class="demo-btn" onclick="demoAddTemplate('pending')">+ เพิ่ม Pending</button>
+      <button class="demo-btn" onclick="demoAddTemplate('approved')">+ เพิ่ม Approved</button>
+      <button class="demo-btn" onclick="demoAddTemplate('rejected')">+ เพิ่ม Rejected</button>
+      <button class="demo-btn" onclick="demoAddManyShared()" style="margin-top:4px;">+ เพิ่ม Shared x10</button>
+      <button class="demo-btn" onclick="demoResetAll()" style="margin-top:6px; border-top:1px solid rgba(255,255,255,0.15); padding-top:8px;">Reset ทั้งหมด</button>
+    </div>
+  </div>
+
+  <!-- ==================== SCRIPTS ==================== -->
+  <script>
+    // ===== DATA =====
+    const TEMPLATES_PER_PAGE = 4;
+
+    const categoryLabels = {
+      order_update: 'คำสั่งซื้อ',
+      shipping_update: 'การจัดส่ง',
+      shipping_cod: 'COD',
+      payment_confirmation: 'ชำระเงิน',
+      payment_reminder: 'แจ้งเตือน',
+      general: 'ทั่วไป',
+      custom: 'กำหนดเอง'
+    };
+
+    let sharedTemplates = [
+      { id: 's0', name: 'ยืนยันคำสั่งซื้อ', category: 'order_update', categoryClass: 'order', preview: 'สวัสดีค่ะ {customer_name}\n\nคำสั่งซื้อ #{order_no} ได้รับการยืนยันแล้ว\nวันที่สั่งซื้อ: {order_date}\n\nรายการสินค้า:\n{order_details}\n\nขอบคุณที่ใช้บริการค่ะ', variables: ['{customer_name}', '{order_no}', '{order_date}', '{order_details}', '{store_name}'], source: 'system' },
+      { id: 's1', name: 'แจ้งสถานะจัดส่ง', category: 'shipping_update', categoryClass: 'shipping', preview: 'สวัสดีค่ะ {customer_name}\n\nคำสั่งซื้อ #{order_no} จัดส่งแล้ว\nเลขพัสดุ: {tracking_no}\n\nติดตามสถานะได้ที่:\n{order_link}\n\nขอบคุณค่ะ', variables: ['{customer_name}', '{order_no}', '{tracking_no}', '{order_link}'], source: 'system' },
+      { id: 's2', name: 'ยืนยันการชำระเงิน', category: 'payment_confirmation', categoryClass: 'payment', preview: 'ขอบคุณค่ะ {customer_name}\n\nได้รับการชำระเงินจำนวน {paid_amount} บาท\nสำหรับคำสั่งซื้อ #{order_no} เรียบร้อยแล้วค่ะ\n\nระบบจะดำเนินการจัดส่งให้เร็วที่สุดค่ะ', variables: ['{customer_name}', '{paid_amount}', '{order_no}'], source: 'system' },
+      { id: 's3', name: 'แจ้งเตือนยอดค้างชำระ', category: 'payment_reminder', categoryClass: 'payment', preview: 'สวัสดีค่ะ {customer_name}\n\nคำสั่งซื้อ #{order_no} ยังมียอดค้างชำระ {paid_balance} บาท\nกรุณาชำระภายในวันที่ {order_date}\n\nหากชำระแล้ว กรุณาแจ้งหลักฐานค่ะ', variables: ['{customer_name}', '{order_no}', '{paid_balance}', '{order_date}'], source: 'system' },
+      { id: 's4', name: 'ขอบคุณลูกค้า', category: 'general', categoryClass: 'general', preview: 'ขอบคุณมากค่ะ {customer_name}\n\nที่สั่งซื้อสินค้ากับ {store_name}\nหากมีข้อสงสัยสามารถสอบถามได้ตลอดค่ะ\n\nหวังว่าจะได้ให้บริการอีกนะคะ', variables: ['{customer_name}', '{store_name}'], source: 'system' },
+      { id: 's5', name: 'แจ้งจัดส่งพร้อม COD', category: 'shipping_cod', categoryClass: 'shipping', preview: 'สวัสดีค่ะ {customer_name}\n\nคำสั่งซื้อ #{order_no} กำลังจัดส่ง\nกรุณาเตรียมเงิน {paid_amount} บาท สำหรับชำระปลายทางค่ะ\n\nติดตามสถานะ: {order_link}', variables: ['{customer_name}', '{order_no}', '{paid_amount}', '{order_link}'], source: 'system' }
+    ];
+
+    const variableLabels = {
+      '{store_name}': 'ชื่อร้าน', '{customer_name}': 'ชื่อลูกค้า',
+      '{order_no}': 'เลขที่คำสั่งซื้อ', '{order_date}': 'วันที่สั่งซื้อ',
+      '{order_details}': 'รายละเอียดสินค้า', '{order_link}': 'ลิงก์คำสั่งซื้อ',
+      '{paid_amount}': 'ยอดชำระ', '{paid_balance}': 'ยอดค้างชำระ', '{tracking_no}': 'เลขพัสดุ'
+    };
+
+    let nextCustomId = 4;
+    let customTemplates = [
+      { id: 1, name: 'แจ้งยืนยัน + โปรโมชั่น', status: 'approved', message: 'สวัสดีค่ะ {customer_name}\n\nคำสั่งซื้อ #{order_no} ยืนยันแล้วค่ะ\nรายการ: {order_details}\n\nใช้โค้ด THANKYOU10 ลด 10% ในออเดอร์ถัดไปนะคะ\nขอบคุณที่ใช้บริการ {store_name} ค่ะ', createdAt: '2 เม.ย. 2569', updatedAt: '5 เม.ย. 2569', rejectionReason: null },
+      { id: 2, name: 'แจ้งจัดส่ง + ลิงก์รีวิว', status: 'pending', message: 'สวัสดีค่ะ {customer_name}\n\nคำสั่งซื้อ #{order_no} จัดส่งแล้ว\nเลขพัสดุ: {tracking_no}\nตรวจสอบสถานะ: {order_link}\n\nรบกวนรีวิวสินค้าด้วยนะคะ', createdAt: '5 เม.ย. 2569', updatedAt: '6 เม.ย. 2569', rejectionReason: null },
+      { id: 3, name: 'ยืนยันรับชำระ COD', status: 'draft', message: 'สวัสดีค่ะ {customer_name}\n\nคำสั่งซื้อ #{order_no} เตรียมจัดส่งแล้ว\nกรุณาเตรียมเงิน {paid_amount} บาท สำหรับชำระปลายทาง\n\nขอบคุณค่ะ {store_name}', createdAt: '7 เม.ย. 2569', updatedAt: '7 เม.ย. 2569', rejectionReason: null }
+    ];
+
+    // State
+    let selectedTemplateId = null;
+    let editingTemplateId = null;
+    let currentFilter = 'all';
+    let currentSearchQuery = '';
+    let sharedCategoryFilter = 'all';
+    let sharedVisibleCount = TEMPLATES_PER_PAGE;
+    let favoriteIds = JSON.parse(localStorage.getItem('favTemplates') || '[]');
+    let recentIds = JSON.parse(localStorage.getItem('recentTemplates') || '["s0","s2"]');
+
+    // ===== UTILITY =====
+    function escapeHtml(t) { const d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+    function extractVariables(text) { const m = text.match(/\{[a-z_]+\}/g); return m ? [...new Set(m)] : []; }
+
+    function toggleFavorite(id, e) {
+      e.stopPropagation();
+      const idx = favoriteIds.indexOf(id);
+      if (idx >= 0) favoriteIds.splice(idx, 1);
+      else favoriteIds.push(id);
+      localStorage.setItem('favTemplates', JSON.stringify(favoriteIds));
+      renderSharedPanel();
+    }
+
+    function addRecent(id) {
+      recentIds = recentIds.filter(r => r !== id);
+      recentIds.unshift(id);
+      if (recentIds.length > 10) recentIds = recentIds.slice(0, 10);
+      localStorage.setItem('recentTemplates', JSON.stringify(recentIds));
+    }
+
+    // ===== SHARED PANEL: Build unified list =====
+    function getAllAvailableTemplates() {
+      // System templates + approved custom templates
+      const approved = customTemplates.filter(t => t.status === 'approved').map(t => ({
+        id: 'c' + t.id,
+        name: t.name,
+        category: 'custom',
+        categoryClass: 'custom',
+        preview: t.message,
+        variables: extractVariables(t.message),
+        source: 'user'
+      }));
+      return [...sharedTemplates, ...approved];
+    }
+
+    function getFilteredTemplates() {
+      let all = getAllAvailableTemplates();
+      const q = (document.getElementById('sharedSearchInput')?.value || '').toLowerCase();
+
+      // Search filter
+      if (q) {
+        all = all.filter(t =>
+          t.name.toLowerCase().includes(q) ||
+          t.category.toLowerCase().includes(q) ||
+          t.preview.toLowerCase().includes(q)
+        );
+      }
+
+      // Category filter
+      if (sharedCategoryFilter === 'favorites') {
+        all = all.filter(t => favoriteIds.includes(t.id));
+      } else if (sharedCategoryFilter !== 'all') {
+        all = all.filter(t => t.category === sharedCategoryFilter);
+      }
+
+      return all;
+    }
+
+    function renderSharedPanel() {
+      renderRecentlyUsed();
+      renderCategoryFilters();
+      renderSharedGrid();
+    }
+
+    function renderRecentlyUsed() {
+      const section = document.getElementById('recentlyUsedSection');
+      const row = document.getElementById('recentlyUsedRow');
+      const all = getAllAvailableTemplates();
+      const recents = recentIds.map(id => all.find(t => t.id === id)).filter(Boolean).slice(0, 4);
+
+      if (recents.length === 0) { section.style.display = 'none'; return; }
+      section.style.display = 'block';
+
+      row.innerHTML = recents.map(t => `
+        <div class="recent-card" onclick="selectTemplateById('${t.id}')">
+          <div class="recent-card-name">${escapeHtml(t.name)}</div>
+          <div class="recent-card-preview">${escapeHtml(t.preview.replace(/\n/g, ' '))}</div>
+          <div class="recent-card-badges">
+            <span class="template-category ${t.categoryClass}" style="font-size:10px;padding:1px 6px;">${t.category}</span>
+            ${t.source === 'user' ? '<span class="template-source-badge user"><i class="fa-solid fa-user"></i> Custom</span>' : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderCategoryFilters() {
+      const bar = document.getElementById('categoryFilterBar');
+      const all = getAllAvailableTemplates();
+      const q = (document.getElementById('sharedSearchInput')?.value || '').toLowerCase();
+
+      // Count per category (respect search)
+      let searchFiltered = all;
+      if (q) {
+        searchFiltered = all.filter(t =>
+          t.name.toLowerCase().includes(q) || t.category.toLowerCase().includes(q) || t.preview.toLowerCase().includes(q)
+        );
+      }
+
+      const counts = {};
+      searchFiltered.forEach(t => { counts[t.category] = (counts[t.category] || 0) + 1; });
+
+      const favCount = searchFiltered.filter(t => favoriteIds.includes(t.id)).length;
+
+      let html = `<button class="cat-chip ${sharedCategoryFilter === 'all' ? 'active' : ''}" onclick="setSharedCategory('all', this)">ทั้งหมด <span class="cat-count">${searchFiltered.length}</span></button>`;
+
+      if (favCount > 0) {
+        html += `<button class="cat-chip ${sharedCategoryFilter === 'favorites' ? 'active' : ''}" onclick="setSharedCategory('favorites', this)"><i class="fa-solid fa-star" style="font-size:11px;color:#f59e0b;"></i> รายการโปรด <span class="cat-count">${favCount}</span></button>`;
+      }
+
+      Object.keys(counts).sort().forEach(cat => {
+        const label = categoryLabels[cat] || cat;
+        html += `<button class="cat-chip ${sharedCategoryFilter === cat ? 'active' : ''}" onclick="setSharedCategory('${cat}', this)">${label} <span class="cat-count">${counts[cat]}</span></button>`;
+      });
+
+      bar.innerHTML = html;
+    }
+
+    function renderSharedGrid() {
+      const grid = document.getElementById('templateGrid');
+      const emptyState = document.getElementById('sharedEmptyState');
+      const loadMoreContainer = document.getElementById('loadMoreContainer');
+
+      const filtered = getFilteredTemplates();
+      const visible = filtered.slice(0, sharedVisibleCount);
+      const hasMore = filtered.length > sharedVisibleCount;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        grid.style.display = 'none';
+        emptyState.style.display = 'block';
+        loadMoreContainer.style.display = 'none';
+        return;
+      }
+
+      grid.style.display = '';
+      emptyState.style.display = 'none';
+
+      grid.innerHTML = visible.map(t => {
+        const isFav = favoriteIds.includes(t.id);
+        const isSelected = selectedTemplateId === t.id;
+        return `<div class="template-card${isSelected ? ' selected' : ''}" onclick="selectTemplateById('${t.id}')">
+          <button class="fav-btn${isFav ? ' active' : ''}" onclick="toggleFavorite('${t.id}', event)" title="${isFav ? 'นำออกจากรายการโปรด' : 'เพิ่มในรายการโปรด'}">
+            <i class="fa-${isFav ? 'solid' : 'regular'} fa-star"></i>
+          </button>
+          <div class="template-card-header">
+            <span class="template-card-name">${escapeHtml(t.name)}</span>
+            <span class="template-category ${t.categoryClass}">${t.category}</span>
+          </div>
+          <div class="template-card-preview">${escapeHtml(t.preview.replace(/\n/g, ' '))}</div>
+          <div class="template-card-meta">
+            <span><i class="fa-solid fa-language"></i> TH</span>
+            <span><i class="fa-solid fa-code"></i> ${t.variables.length} ตัวแปร</span>
+            ${t.source === 'user' ? '<span><i class="fa-solid fa-user-pen"></i> กำหนดเอง</span>' : ''}
+          </div>
+        </div>`;
+      }).join('');
+
+      // Load more
+      if (hasMore) {
+        loadMoreContainer.style.display = 'block';
+        document.getElementById('loadMoreCount').textContent = `(${sharedVisibleCount} จาก ${filtered.length})`;
+      } else {
+        loadMoreContainer.style.display = 'none';
+      }
+
+      // Update tab count
+      document.getElementById('sharedTabCount').textContent = getAllAvailableTemplates().length;
+    }
+
+    function loadMoreTemplates() {
+      sharedVisibleCount += TEMPLATES_PER_PAGE;
+      renderSharedGrid();
+    }
+
+    function setSharedCategory(cat) {
+      sharedCategoryFilter = cat;
+      sharedVisibleCount = TEMPLATES_PER_PAGE;
+      renderSharedPanel();
+    }
+
+    function clearSharedFilters() {
+      document.getElementById('sharedSearchInput').value = '';
+      sharedCategoryFilter = 'all';
+      sharedVisibleCount = TEMPLATES_PER_PAGE;
+      renderSharedPanel();
+    }
+
+    // ===== SHARED: Template Selection =====
+    function selectTemplateById(id) {
+      const all = getAllAvailableTemplates();
+      const tpl = all.find(t => t.id === id);
+      if (!tpl) return;
+
+      selectedTemplateId = id;
+      addRecent(id);
+
+      document.getElementById('detailName').textContent = tpl.name;
+      const catEl = document.getElementById('detailCategory');
+      catEl.textContent = tpl.category;
+      catEl.className = 'template-category ' + tpl.categoryClass;
+      document.getElementById('detailPreview').textContent = tpl.preview;
+
+      document.getElementById('detailMapping').innerHTML = tpl.variables.map(v =>
+        `<div class="mapping-item">
+          <span class="var-name">${v}</span>
+          <span class="arrow"><i class="fa-solid fa-arrow-right"></i></span>
+          <span class="field-name">${variableLabels[v] || v}</span>
+        </div>`
+      ).join('');
+
+      document.getElementById('selectedDetail').classList.add('active');
+      document.getElementById('saveSharedBtn').disabled = false;
+      renderSharedGrid();
+    }
+
+    function deselectTemplate() {
+      selectedTemplateId = null;
+      document.getElementById('selectedDetail').classList.remove('active');
+      document.getElementById('saveSharedBtn').disabled = true;
+      renderSharedGrid();
+    }
+
+    function saveSharedTemplate() {
+      if (!selectedTemplateId) return;
+      const btn = document.getElementById('saveSharedBtn');
+      const orig = btn.innerHTML;
+      btn.innerHTML = '<i class="fa-solid fa-check"></i> บันทึกแล้ว';
+      btn.style.background = '#10b981'; btn.style.borderColor = '#10b981';
+      setTimeout(() => { btn.innerHTML = orig; btn.style.background = ''; btn.style.borderColor = ''; }, 2000);
+    }
+
+    // ===== SOURCE TAB =====
+    function switchSourceTab(tab) {
+      document.querySelectorAll('.source-tab').forEach(t => t.classList.remove('active'));
+      event.target.closest('.source-tab').classList.add('active');
+      document.getElementById('sharedPanel').style.display = tab === 'shared' ? 'block' : 'none';
+      document.getElementById('customPanel').classList.toggle('active', tab === 'custom');
+      document.querySelector('.demo-control').style.display = tab === 'custom' ? 'block' : 'none';
+      if (tab === 'custom') showListView();
+      if (tab === 'shared') renderSharedPanel();
+    }
+
+    function switchPaymentTab(btn) {
+      const row = btn.closest('.payment-tabs-row');
+      row.querySelectorAll('.payment-tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    // ===== CUSTOM: List =====
+    function renderCustomList() {
+      const grid = document.getElementById('customTemplateGrid');
+      const emptyState = document.getElementById('customEmptyState');
+      let filtered = customTemplates;
+      if (currentFilter !== 'all') filtered = filtered.filter(t => t.status === currentFilter);
+      if (currentSearchQuery) {
+        const q = currentSearchQuery.toLowerCase();
+        filtered = filtered.filter(t => t.name.toLowerCase().includes(q) || t.message.toLowerCase().includes(q));
+      }
+
+      let html = `<div class="template-card create-new" onclick="openEditor(null)">
+        <div class="create-icon"><i class="fa-solid fa-plus"></i></div>
+        <div class="create-label">สร้างเทมเพลตใหม่</div>
+        <div class="create-hint">เขียนข้อความกำหนดเองแล้วส่งขออนุมัติ</div>
+      </div>`;
+
+      const statusConfig = {
+        draft: { label: 'แบบร่าง', icon: 'fa-file-pen' },
+        pending: { label: 'รออนุมัติ', icon: 'fa-clock' },
+        approved: { label: 'อนุมัติแล้ว', icon: 'fa-circle-check' },
+        rejected: { label: 'ถูกปฏิเสธ', icon: 'fa-circle-xmark' }
+      };
+
+      filtered.forEach(t => {
+        const sc = statusConfig[t.status];
+        let actionsHtml = '';
+        if (t.status === 'draft') {
+          actionsHtml = `<button class="card-action-btn" onclick="event.stopPropagation(); openEditor(${t.id})" title="แก้ไข"><i class="fa-solid fa-pen"></i></button><button class="card-action-btn" onclick="event.stopPropagation(); duplicateTemplate(${t.id})" title="ทำสำเนา"><i class="fa-solid fa-copy"></i></button><button class="card-action-btn delete" onclick="event.stopPropagation(); confirmDeleteTemplate(${t.id})" title="ลบ"><i class="fa-solid fa-trash"></i></button>`;
+        } else if (t.status === 'pending') {
+          actionsHtml = `<button class="card-action-btn" onclick="event.stopPropagation(); openEditor(${t.id})" title="ดู"><i class="fa-solid fa-eye"></i></button><button class="card-action-btn" onclick="event.stopPropagation(); duplicateTemplate(${t.id})" title="ทำสำเนา"><i class="fa-solid fa-copy"></i></button>`;
+        } else if (t.status === 'approved') {
+          actionsHtml = `<button class="card-action-btn" onclick="event.stopPropagation(); openEditor(${t.id})" title="ดู"><i class="fa-solid fa-eye"></i></button><button class="card-action-btn" onclick="event.stopPropagation(); duplicateTemplate(${t.id})" title="ทำสำเนา"><i class="fa-solid fa-copy"></i></button>`;
+        } else if (t.status === 'rejected') {
+          actionsHtml = `<button class="card-action-btn" onclick="event.stopPropagation(); editAndResubmit(${t.id})" title="แก้ไขและส่งใหม่"><i class="fa-solid fa-pen"></i></button><button class="card-action-btn" onclick="event.stopPropagation(); duplicateTemplate(${t.id})" title="ทำสำเนา"><i class="fa-solid fa-copy"></i></button><button class="card-action-btn delete" onclick="event.stopPropagation(); confirmDeleteTemplate(${t.id})" title="ลบ"><i class="fa-solid fa-trash"></i></button>`;
+        }
+        let rejectionHtml = '';
+        if (t.status === 'rejected' && t.rejectionReason) {
+          rejectionHtml = `<div class="card-rejection"><i class="fa-solid fa-triangle-exclamation"></i> ${escapeHtml(t.rejectionReason)}</div>`;
+        }
+        html += `<div class="custom-template-card" onclick="openEditor(${t.id})">
+          <div class="custom-card-top">
+            <span class="custom-card-name">${escapeHtml(t.name)}</span>
+            <span class="status-badge ${t.status}"><i class="fa-solid ${sc.icon}"></i> ${sc.label}</span>
+          </div>
+          <div class="custom-card-preview">${escapeHtml(t.message.replace(/\n/g, ' '))}</div>
+          ${rejectionHtml}
+          <div class="custom-card-footer">
+            <div class="custom-card-meta">
+              <span><i class="fa-solid fa-calendar"></i> ${t.updatedAt}</span>
+              <span><i class="fa-solid fa-code"></i> ${extractVariables(t.message).length} ตัวแปร</span>
+            </div>
+            <div class="custom-card-actions">${actionsHtml}</div>
+          </div>
+        </div>`;
+      });
+
+      grid.innerHTML = html;
+      emptyState.style.display = filtered.length === 0 ? 'block' : 'none';
+      updateStatusCounts();
+      document.getElementById('customTabCount').textContent = customTemplates.length;
+    }
+
+    function updateStatusCounts() {
+      document.getElementById('countAll').textContent = customTemplates.length;
+      document.getElementById('countDraft').textContent = customTemplates.filter(t => t.status === 'draft').length;
+      document.getElementById('countPending').textContent = customTemplates.filter(t => t.status === 'pending').length;
+      document.getElementById('countApproved').textContent = customTemplates.filter(t => t.status === 'approved').length;
+      document.getElementById('countRejected').textContent = customTemplates.filter(t => t.status === 'rejected').length;
+    }
+
+    function filterCustomByStatus(status, btn) {
+      currentFilter = status;
+      document.querySelectorAll('.status-chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      renderCustomList();
+    }
+
+    function filterCustomSearch(query) { currentSearchQuery = query; renderCustomList(); }
+
+    // ===== CUSTOM: Editor =====
+    function showListView() {
+      document.getElementById('customListView').classList.remove('hidden');
+      document.getElementById('customEditorView').classList.remove('active');
+      editingTemplateId = null;
+      renderCustomList();
+    }
+
+    function showEditorView() {
+      document.getElementById('customListView').classList.add('hidden');
+      document.getElementById('customEditorView').classList.add('active');
+    }
+
+    function openEditor(templateId) {
+      editingTemplateId = templateId;
+      if (templateId === null) {
+        document.getElementById('templateNameInput').value = '';
+        document.getElementById('messageTemplate').value = '';
+        document.getElementById('messageTemplate').readOnly = false;
+        document.getElementById('templateNameInput').readOnly = false;
+        setEditorApprovalState('draft');
+        showEditorView();
+        return;
+      }
+      const t = customTemplates.find(ct => ct.id === templateId);
+      if (!t) return;
+      document.getElementById('templateNameInput').value = t.name;
+      document.getElementById('messageTemplate').value = t.message;
+      setEditorApprovalState(t.status, t.rejectionReason);
+      showEditorView();
+    }
+
+    function closeEditor() { showListView(); }
+
+    function enableEditing() {
+      const t = customTemplates.find(ct => ct.id === editingTemplateId);
+      if (!t) return;
+      t.status = 'draft'; t.rejectionReason = null;
+      setEditorApprovalState('draft');
+      renderCustomList();
+    }
+
+    function setEditorApprovalState(state, rejectionReason) {
+      const banner = document.getElementById('approvalBanner');
+      const textarea = document.getElementById('messageTemplate');
+      const nameInput = document.getElementById('templateNameInput');
+      const varTags = document.querySelectorAll('#variableTags .var-tag');
+      const saveDraftBtn = document.getElementById('saveDraftBtn');
+      const submitBtn = document.getElementById('submitBtn');
+      const previewBtn = document.getElementById('previewBtn');
+      const editBtn = document.getElementById('bannerEditBtn');
+      const rejectionEl = document.getElementById('rejectionReason');
+
+      banner.className = 'approval-banner ' + state;
+      rejectionEl.style.display = 'none';
+      editBtn.style.display = 'none';
+
+      const isEditable = state === 'draft';
+      textarea.readOnly = !isEditable;
+      nameInput.readOnly = !isEditable;
+      varTags.forEach(t => t.disabled = !isEditable);
+
+      switch (state) {
+        case 'draft':
+          document.getElementById('bannerTitle').textContent = 'แบบร่าง';
+          document.getElementById('bannerDesc').textContent = 'เทมเพลตยังไม่ได้ส่งขออนุมัติจาก Meta';
+          banner.querySelector('.banner-icon').innerHTML = '<i class="fa-solid fa-file-pen"></i>';
+          saveDraftBtn.style.display = ''; submitBtn.style.display = ''; previewBtn.style.display = '';
+          break;
+        case 'pending':
+          document.getElementById('bannerTitle').textContent = 'รอการอนุมัติ';
+          document.getElementById('bannerDesc').textContent = 'เทมเพลตถูกส่งให้ Meta ตรวจสอบแล้ว โดยปกติใช้เวลา 1-24 ชั่วโมง';
+          banner.querySelector('.banner-icon').innerHTML = '<i class="fa-solid fa-clock"></i>';
+          saveDraftBtn.style.display = 'none'; submitBtn.style.display = 'none'; previewBtn.style.display = '';
+          break;
+        case 'approved':
+          document.getElementById('bannerTitle').textContent = 'อนุมัติแล้ว';
+          document.getElementById('bannerDesc').textContent = 'เทมเพลตผ่านการอนุมัติจาก Meta พร้อมใช้งาน';
+          banner.querySelector('.banner-icon').innerHTML = '<i class="fa-solid fa-circle-check"></i>';
+          saveDraftBtn.style.display = 'none'; submitBtn.style.display = 'none'; previewBtn.style.display = '';
+          break;
+        case 'rejected':
+          document.getElementById('bannerTitle').textContent = 'ถูกปฏิเสธ';
+          document.getElementById('bannerDesc').textContent = 'เทมเพลตไม่ผ่านการอนุมัติจาก Meta';
+          banner.querySelector('.banner-icon').innerHTML = '<i class="fa-solid fa-circle-xmark"></i>';
+          rejectionEl.style.display = 'block';
+          document.getElementById('rejectionText').textContent = rejectionReason || 'เนื้อหาไม่เป็นไปตามนโยบายการส่งข้อความของ Meta';
+          editBtn.style.display = ''; editBtn.innerHTML = '<i class="fa-solid fa-pen"></i> แก้ไขและส่งใหม่';
+          saveDraftBtn.style.display = 'none'; submitBtn.style.display = 'none'; previewBtn.style.display = '';
+          break;
+      }
+    }
+
+    function insertVariable(variable) {
+      const textarea = document.getElementById('messageTemplate');
+      if (textarea.readOnly) return;
+      const start = textarea.selectionStart, end = textarea.selectionEnd;
+      textarea.value = textarea.value.substring(0, start) + variable + textarea.value.substring(end);
+      textarea.focus();
+      textarea.selectionStart = textarea.selectionEnd = start + variable.length;
+    }
+
+    function previewTemplate() {
+      const t = document.getElementById('messageTemplate').value;
+      alert('ตัวอย่างข้อความ:\n\n' + t
+        .replace(/{store_name}/g, 'ShopAdmin').replace(/{customer_name}/g, 'คุณสมชาย')
+        .replace(/{order_no}/g, 'ORD-20260407-001').replace(/{order_date}/g, '7 เม.ย. 2569')
+        .replace(/{order_details}/g, 'เสื้อยืดสีขาว x1 - ฿290')
+        .replace(/{order_link}/g, 'https://shop.example.com/orders/001')
+        .replace(/{paid_amount}/g, '฿290').replace(/{paid_balance}/g, '฿0').replace(/{tracking_no}/g, 'TH12345678901'));
+    }
+
+    function saveDraft() {
+      const name = document.getElementById('templateNameInput').value.trim();
+      const message = document.getElementById('messageTemplate').value.trim();
+      if (!name) { document.getElementById('templateNameInput').focus(); document.getElementById('templateNameInput').style.borderColor = '#ef4444'; setTimeout(() => document.getElementById('templateNameInput').style.borderColor = '', 2000); return; }
+      if (!message) { document.getElementById('messageTemplate').focus(); return; }
+
+      if (editingTemplateId === null) {
+        customTemplates.push({ id: nextCustomId++, name, status: 'draft', message, createdAt: '7 เม.ย. 2569', updatedAt: '7 เม.ย. 2569', rejectionReason: null });
+        editingTemplateId = nextCustomId - 1;
+      } else {
+        const t = customTemplates.find(ct => ct.id === editingTemplateId);
+        if (t) { t.name = name; t.message = message; t.updatedAt = '7 เม.ย. 2569'; }
+      }
+
+      const btn = document.getElementById('saveDraftBtn');
+      const orig = btn.innerHTML;
+      btn.innerHTML = '<i class="fa-solid fa-check"></i> บันทึกแล้ว';
+      btn.style.background = '#10b981'; btn.style.borderColor = '#10b981';
+      setTimeout(() => { btn.innerHTML = orig; btn.style.background = ''; btn.style.borderColor = ''; }, 2000);
+    }
+
+    function submitForApproval() {
+      const name = document.getElementById('templateNameInput').value.trim();
+      const message = document.getElementById('messageTemplate').value.trim();
+      if (!name || !message) { saveDraft(); return; }
+
+      showConfirm('ส่งขออนุมัติเทมเพลต',
+        'ส่งเทมเพลต "' + name + '" ให้ Meta ตรวจสอบและอนุมัติ? หลังจากส่งแล้วจะไม่สามารถแก้ไขได้จนกว่าจะได้รับผลตรวจสอบ',
+        'btn-submit', function() {
+          if (editingTemplateId === null) {
+            customTemplates.push({ id: nextCustomId++, name, status: 'pending', message, createdAt: '7 เม.ย. 2569', updatedAt: '7 เม.ย. 2569', rejectionReason: null });
+            editingTemplateId = nextCustomId - 1;
+          } else {
+            const t = customTemplates.find(ct => ct.id === editingTemplateId);
+            if (t) { t.name = name; t.message = message; t.status = 'pending'; t.updatedAt = '7 เม.ย. 2569'; }
+          }
+          setEditorApprovalState('pending');
+          closeConfirm();
+        });
+    }
+
+    function duplicateTemplate(id) {
+      const t = customTemplates.find(ct => ct.id === id);
+      if (!t) return;
+      const newT = { id: nextCustomId++, name: t.name + ' — สำเนา', status: 'draft', message: t.message, createdAt: '7 เม.ย. 2569', updatedAt: '7 เม.ย. 2569', rejectionReason: null };
+      customTemplates.push(newT);
+      openEditor(newT.id);
+    }
+
+    function editAndResubmit(id) {
+      const t = customTemplates.find(ct => ct.id === id);
+      if (!t) return;
+      t.status = 'draft'; t.rejectionReason = null;
+      openEditor(id);
+    }
+
+    function confirmDeleteTemplate(id) {
+      const t = customTemplates.find(ct => ct.id === id);
+      if (!t) return;
+      showConfirm('ลบเทมเพลต', 'คุณต้องการลบเทมเพลต "' + t.name + '" หรือไม่? การดำเนินการนี้ไม่สามารถย้อนกลับได้', 'btn-danger', function() {
+        customTemplates = customTemplates.filter(ct => ct.id !== id);
+        renderCustomList(); closeConfirm();
+      });
+    }
+
+    // ===== CONFIRM =====
+    function showConfirm(title, message, btnClass, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      const a = document.getElementById('confirmAction');
+      a.className = 'btn ' + btnClass; a.textContent = 'ยืนยัน'; a.onclick = onConfirm;
+      document.getElementById('confirmOverlay').classList.remove('hidden');
+    }
+    function closeConfirm() { document.getElementById('confirmOverlay').classList.add('hidden'); }
+
+    // ===== DEMO =====
+    function demoAddTemplate(status) {
+      const names = { draft: 'เทมเพลตใหม่ (ร่าง)', pending: 'เทมเพลตรอตรวจสอบ', approved: 'เทมเพลตอนุมัติแล้ว', rejected: 'เทมเพลตถูกปฏิเสธ' };
+      customTemplates.push({
+        id: nextCustomId++, name: names[status] + ' #' + (nextCustomId - 1), status,
+        message: 'สวัสดีค่ะ {customer_name}\n\nคำสั่งซื้อ #{order_no}\nขอบคุณค่ะ {store_name}',
+        createdAt: '7 เม.ย. 2569', updatedAt: '7 เม.ย. 2569',
+        rejectionReason: status === 'rejected' ? 'เนื้อหาไม่เป็นไปตามนโยบายของ Meta' : null
+      });
+      renderCustomList();
+    }
+
+    function demoAddManyShared() {
+      const extras = [
+        { name: 'แจ้งโปรโมชั่นพิเศษ', cat: 'general' },
+        { name: 'ยืนยันที่อยู่จัดส่ง', cat: 'shipping_update' },
+        { name: 'แจ้งสถานะคืนเงิน', cat: 'payment_confirmation' },
+        { name: 'เตือนชำระผ่อนงวดที่ 2', cat: 'payment_reminder' },
+        { name: 'แจ้งจัดส่งระหว่างประเทศ', cat: 'shipping_update' },
+        { name: 'ยืนยันเปลี่ยนสินค้า', cat: 'order_update' },
+        { name: 'แจ้งสินค้าพร้อมส่ง', cat: 'order_update' },
+        { name: 'ขอบคุณรีวิว', cat: 'general' },
+        { name: 'แจ้งคะแนนสะสม', cat: 'general' },
+        { name: 'แจ้งส่วนลดวันเกิด', cat: 'general' }
+      ];
+      const catClass = { order_update: 'order', shipping_update: 'shipping', payment_confirmation: 'payment', payment_reminder: 'payment', general: 'general' };
+      extras.forEach((e, i) => {
+        const id = 's' + (sharedTemplates.length + i);
+        if (!sharedTemplates.find(t => t.id === id)) {
+          sharedTemplates.push({
+            id, name: e.name, category: e.cat, categoryClass: catClass[e.cat],
+            preview: 'สวัสดีค่ะ {customer_name}\n\nข้อความ ' + e.name + ' สำหรับคำสั่งซื้อ #{order_no}\n\nขอบคุณที่ใช้บริการ {store_name} ค่ะ',
+            variables: ['{customer_name}', '{order_no}', '{store_name}'], source: 'system'
+          });
+        }
+      });
+      renderSharedPanel();
+    }
+
+    function demoResetAll() {
+      nextCustomId = 4;
+      customTemplates = [
+        { id: 1, name: 'แจ้งยืนยัน + โปรโมชั่น', status: 'approved', message: 'สวัสดีค่ะ {customer_name}\n\nคำสั่งซื้อ #{order_no} ยืนยันแล้วค่ะ\nรายการ: {order_details}\n\nใช้โค้ด THANKYOU10 ลด 10% ในออเดอร์ถัดไปนะคะ\nขอบคุณที่ใช้บริการ {store_name} ค่ะ', createdAt: '2 เม.ย. 2569', updatedAt: '5 เม.ย. 2569', rejectionReason: null },
+        { id: 2, name: 'แจ้งจัดส่ง + ลิงก์รีวิว', status: 'pending', message: 'สวัสดีค่ะ {customer_name}\n\nคำสั่งซื้อ #{order_no} จัดส่งแล้ว\nเลขพัสดุ: {tracking_no}\nตรวจสอบสถานะ: {order_link}\n\nรบกวนรีวิวสินค้าด้วยนะคะ', createdAt: '5 เม.ย. 2569', updatedAt: '6 เม.ย. 2569', rejectionReason: null },
+        { id: 3, name: 'ยืนยันรับชำระ COD', status: 'draft', message: 'สวัสดีค่ะ {customer_name}\n\nคำสั่งซื้อ #{order_no} เตรียมจัดส่งแล้ว\nกรุณาเตรียมเงิน {paid_amount} บาท สำหรับชำระปลายทาง\n\nขอบคุณค่ะ {store_name}', createdAt: '7 เม.ย. 2569', updatedAt: '7 เม.ย. 2569', rejectionReason: null }
+      ];
+      sharedTemplates = sharedTemplates.slice(0, 6);
+      selectedTemplateId = null;
+      sharedCategoryFilter = 'all';
+      sharedVisibleCount = TEMPLATES_PER_PAGE;
+      renderSharedPanel();
+      renderCustomList();
+    }
+
+    // ===== SIDEBAR =====
+    document.querySelectorAll('.nav-item').forEach(item => {
+      item.addEventListener('click', function(e) {
+        e.preventDefault();
+        document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+        this.classList.add('active');
+      });
+    });
+
+    // ===== INIT =====
+    renderSharedPanel();
+    renderCustomList();
+  </script>
+</body>
+</html>
